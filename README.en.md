@@ -52,7 +52,7 @@ There are two ways to read this table.
 | File | Models | Lines |
 |---|---|---|
 | `DeepSeek-GLM-Grok/prompt.md` | DeepSeek-V4.1-Flash, GLM-5.4, Grok-4.6 | 266 |
-| `GPT/6.1-prompt.md` | GPT-5.6-Sol, GPT-6.1-Sol | 212 |
+| `GPT/6.1-prompt.md` | GPT-6-Astra, GPT-6.1-Sol | 212 |
 | `Kimi/prompt.md` | Kimi-K3.2-Flash | 284 |
 | `Gemini/prompt.md` | Gemini-Helium | 54 |
 | `MiniMax/prompt.md` | MiniMax-M4 | 284 |
