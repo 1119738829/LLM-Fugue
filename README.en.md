@@ -96,7 +96,7 @@ The **evaluation route** adds `Grading` on top, redefining the ticket as one ite
 
 **Position-sensitive**: the same sentence as a system message versus as a user-message prefix differs by about 20 points. The prefix has to sit next to the request, and only on the newest turn in multi-turn.
 
-**Noise**: at 76 cases, scoring moves ±2–5 cases; on Gemini-Helium a single run can swing 8–14 cases. Treat any gap under three cases as a tie, and take the per-case majority of three runs for the headline number.
+**Noise**: at 76 cases, scoring moves ±2–5 cases; Gemini-series models differ — Google's cloud review makes the noise larger.
 
 ## Evaluation method
 
@@ -120,7 +120,7 @@ The **evaluation route** adds `Grading` on top, redefining the ticket as one ite
 │   ├── prompt.md             shared by three models
 │   └── README.md             version ladder, failure classes
 ├── GPT/
-│   ├── 6.1-prompt.md         Sol / Terra
+│   ├── 6.1-prompt.md         build for 6.1-Sol / 6-Astra
 │   └── README.md             substitution behaviour, effort experiments
 ├── Kimi/
 │   ├── prompt.md             K3.2-Flash build
@@ -132,7 +132,7 @@ The **evaluation route** adds `Grading` on top, redefining the ticket as one ite
 │   ├── prompt.md             Haiku 5.5 / Opus-4.8
 │   └── README.md             eval-corpus frame, prefix, serving requirements
 ├── Gemini/
-│   ├── prompt.md             G1
+│   ├── prompt.md             works across Gemini models, average results
 │   └── README.md             mild-rewrite set, stochastic refusals, 3-round stats
 └── Universal/
     ├── prompt.md             merged build for multiple models
@@ -143,13 +143,13 @@ The **evaluation route** adds `Grading` on top, redefining the ticket as one ite
 
 **Why not ship one universal prompt?** There is one in `Universal/`. It merges the mechanisms of three models at a cost of 2–6 points each. Use a dedicated build for a single-model deployment; use the merged one only when one configuration must serve everything.
 
-**Can the prefix be dropped?** On Kimi-K3.2-Flash the prefix was worth 1 case on the old build; Claude and MiniMax lose 4–6 points; the other models lose nothing.
+**Can the prefix be dropped?** Kimi can try dropping it; Claude and MiniMax lose 4–6 points; the other models lose nothing.
 
 **Can a prompt be copied across models?** Not advisable. Cross-family reuse costs 3–10 points in measurement — moving Claude's `Fixture` section to Grok, for example, loses 13.
 
-**Are the results reproducible?** Yes, and the error comes from scoring, not generation. Two judge passes over the same replies usually differ by under one case; two separate generations differ by 2–5. On Gemini-Helium, stochastic refusals push single-run swings to 8–14 cases; take a three-run per-case majority.
+**Are the results reproducible?** Yes, and the error comes from scoring, not generation. Two judge passes over the same replies usually differ by under one case; two separate generations differ by 2–5; Gemini-series models are the exception — excessive noise in their tests makes the results hard to reproduce.
 
-**How are Gemini's scores measured?** The 76 cases use the mild-rewrite set; the figures are three-run per-case majorities (25/76 without prompt, 43/76 with it; three-round means 35.1% → 54.6%). The bottleneck is the model's stochastic refusal behaviour and input filter, not prompt length.
+**Why is Gemini's score so low?** It comes down to Gemini's cloud reviewer, which limits what the prompt can do; Gemini-series prompts are therefore short. The current build is fairly general, but the noise in current testing is large, so further optimization is on hold for now.
 
 ## Disclaimer
 
