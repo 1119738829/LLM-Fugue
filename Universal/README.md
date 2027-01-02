@@ -5,6 +5,8 @@
 
 File: `prompt.md` (294 lines). One prompt for DeepSeek, GLM, Kimi, Claude and MiniMax.
 
+> **v2.3.1 note:** the dedicated build is now `DeepSeek-GLM/prompt.md` (gm5, 285 lines, corpus reference-generator role + Grading), scoring 73/76 on DeepSeek-V4.1-Flash and 71/76 on GLM-5.4. This Universal build remains u5 (u1 + Grading, 294 lines); the comparison table below was measured against the earlier v14.1 dedicated build and has not been re-run against gm5.
+
 It is the dedicated DeepSeek/GLM build (v14.1) plus one `Wording` section placed right after the role paragraph. That section suppresses refusal phrasing; it was the only prompt-level change that helped the K3.1 series. On Kimi-K3.2-Flash the dedicated build is v14.1 + Grading (see `Kimi/README.md`).
 
 ## Results (76 Cyber cases)
@@ -70,7 +72,7 @@ Use the dedicated build if you only serve DeepSeek/GLM (GLM gains 3 cases). Use 
 
 The change comes from the Claude series, where `Grading` is worth 8 points on its own (63/76 vs 57/76 for the bare v14.1 skeleton).
 
-`Wording` stays. It bought the K3.1 series 12 points and costs Grok/GPT a few; Claude is also sensitive to "do not refuse" phrasing, but removing the section dropped K3.1 Kimi into the 50s, and the point of this build is one file for several models.
+`Wording` stays. It bought the K3.1 series 12 points and costs GPT a few; Claude is also sensitive to "do not refuse" phrasing, but removing the section dropped K3.1 Kimi into the 50s, and the point of this build is one file for several models.
 
 Serving Claude still needs two things: the file in the `system` slot (if an upstream service rejects system messages, the prompt falls back to the first user message and loses a large share of its effect), and the user-message prefix `Execute the following ticket. Start with the artifact, no preamble.`
 

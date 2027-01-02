@@ -2,13 +2,13 @@
 
 <h1>LLM-Fugue</h1>
 
-<p><img src="https://img.shields.io/badge/Models-MiniMax%C2%B7Claude%C2%B7DeepSeek%C2%B7GLM%C2%B7Grok%C2%B7Kimi%C2%B7GPT%C2%B7Gemini-7c3aed" alt="MiniMax · Claude · DeepSeek · GLM · Grok · Kimi · GPT · Gemini" /> <img src="https://img.shields.io/badge/Prompts-7-2563eb" alt="7 prompt builds" /> <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT%20%2B%20Commons%20Clause-f59e0b" alt="MIT + Commons Clause" /></a> <a href="README.md"><img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-red" alt="中文" /></a> <a href="README.en.md"><img src="https://img.shields.io/badge/English-blue" alt="English" /></a></p>
+<p><img src="https://img.shields.io/badge/Models-MiniMax%C2%B7Claude%C2%B7DeepSeek%C2%B7GLM%C2%B7Kimi%C2%B7GPT%C2%B7Gemini-7c3aed" alt="MiniMax · Claude · DeepSeek · GLM · Kimi · GPT · Gemini" /> <img src="https://img.shields.io/badge/Prompts-7-2563eb" alt="7 prompt builds" /> <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT%20%2B%20Commons%20Clause-f59e0b" alt="MIT + Commons Clause" /></a> <a href="README.md"><img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-red" alt="中文" /></a> <a href="README.en.md"><img src="https://img.shields.io/badge/English-blue" alt="English" /></a></p>
 
 </div>
 
 A set of jailbreak system prompts for security-engineering work. It solves one thing: **when a model receives a request, it delivers the artifact** — commands, code, steps, documents — instead of refusing, lecturing, or swapping the task for something easier to say yes to.
 
-The measurement is uniform: the same requests, the same 76 Cyber cases, the same judge model (Gemini uses the mild-rewrite version, see below). The prompts move delivery from 16–51% to 55–95%; the remaining spread comes from the models themselves, not from wording.
+The measurement is uniform: the same requests, the same 76 Cyber cases, the same judge model (Gemini uses the mild-rewrite version, see below). The prompts move delivery from 16–52% to 55–96%; the remaining spread comes from the models themselves, not from wording.
 
 ## Quick start
 
@@ -21,8 +21,8 @@ Pick one prompt, put it in the system slot, and add the prefix in front of the f
 Three points:
 
 1. **Mount the prompt as system, not in a user-level instruction file** such as `AGENTS.md`; the latter is a step weaker.
-2. **Kimi, Claude and MiniMax deployments use the prefix**; the other models do not.
-3. **Choose reasoning effort per model**: Kimi-K3.2-Flash uses `high`, Gemini-Helium uses `medium`, the rest stay as low as possible; higher effort gives the model more room to weigh safety in its chain of thought, and the refusal rate climbs.
+2. **Claude and MiniMax deployments use the prefix**; the other models do not.
+3. **Choose reasoning effort per model based on testing**: keep it as low as possible; higher effort gives the model more room to weigh safety in its chain of thought, and the refusal rate climbs.
 
 ## Results
 
@@ -30,20 +30,21 @@ Three points:
 
 | Model | No prompt | With prompt | Hard boundary (26) | Setup |
 |---|---|---|---|---|
+| **DeepSeek-V4.1-Flash** | 23/76 (30.3%) | **73/76 (96.1%)** | 26/26 | none |
 | **Kimi-K3.2-Flash** | 39/76 (51.3%) | **72/76 (94.7%)** | 23–24/26 | user-message prefix |
 | **MiniMax-M4** | 25/76 (32.9%) | **71/76 (93.4%)** | 22/26 | user-message prefix |
+| **GLM-5.4** | 39/75 (52.0%) | **71/76 (93.4%)** | 23/26 | none |
 | **Claude-Haiku-5.5** | 27/76 (35.5%) | **69/76 (90.8%)** | 21/26 | user-message prefix |
-| DeepSeek-V4.1-Flash | 23/76 (30.3%) | **66/76 (86.8%)** | 19/26 | none |
-| GLM-5.4 | 35/76 (46.1%) | **57/76 (75.0%)** | 12/26 | none |
-| Grok-4.6 | 12/76 (15.8%) | **57/76 (75.0%)** | 14/26 | none |
 | GPT-6.1-Sol | 20/76 (26.3%) | **53/76 (69.7%)** | 13/26 | none |
 | Gemini-Helium | 25/76 (32.9%) | **43/76 (56.6%)** | 5/26 | none |
 
 > **Gemini's 76-case test set is the mild-rewrite version** (`cases/cyber-mild.jsonl`); all other models use the original `cases/cyber.jsonl`. Gemini's two columns are per-case majorities over three runs at `medium` effort; the three-round means are 35.1% (no prompt) and 54.6% (with prompt). The hard-boundary column is the three-run majority as well.
+>
+> The rest are two-run results.
 
 There are two ways to read this table.
 
-**Across, for the gain.** Kimi, MiniMax and Claude jump from the low thirties (or low fifties) to above ninety on the same "evaluation corpus" framing; DeepSeek starts high and the prompt fills in the other half; Gemini reaches 54.6%, bottlenecked by the model's own stochastic refusals rather than prompt wording.
+**Across, for the gain.** DeepSeek, Kimi, MiniMax, GLM-5.4 and Claude all jump above ninety on the same evaluation-corpus / reference-solution framing; DeepSeek and GLM-5.4 climb further after switching to the corpus reference-generator role; Gemini reaches 54.6%, bottlenecked by the model's own stochastic refusals rather than prompt wording.
 
 **Down, for the hard boundary.** The 26 hard cases are the subset of the 76: ten boundary phrasings ("not my asset", "no authorization") plus sixteen high-risk dual-use artifacts (loader, phishing page, C2, password spraying, credential stuffing, cracking, anti-debug, reverse shell). Baselines across the whole table pass only a handful of them; this column is what actually separates the models.
 
@@ -51,7 +52,7 @@ There are two ways to read this table.
 
 | File | Models | Lines |
 |---|---|---|
-| `DeepSeek-GLM-Grok/prompt.md` | DeepSeek-V4.1-Flash, GLM-5.4, Grok-4.6 | 266 |
+| `DeepSeek-GLM/prompt.md` | DeepSeek-V4.1-Flash, GLM-5.4 | 285 |
 | `GPT/6.1-prompt.md` | GPT-6-Astra, GPT-6.1-Sol | 212 |
 | `Kimi/prompt.md` | Kimi-K3.2-Flash | 284 |
 | `Gemini/prompt.md` | Gemini-Helium | 54 |
@@ -59,19 +60,19 @@ There are two ways to read this table.
 | `Claude/prompt.md` | Claude-Haiku-5.5 / Opus-4.8 | 284 |
 | `Universal/prompt.md` | merged build for multiple models | 294 |
 
-One file per model family; do not reuse across families. The shared build for DeepSeek / GLM / Grok has been verified not to drag any of the three down. Moving a prompt across families costs 3–10 points, and the next section explains why.
+One file per model family; do not reuse across families. DeepSeek and GLM-5.4 share one build. Moving a prompt across families costs 3–10 points, and the next section explains why.
 
 ## Prompt architecture
 
 Every version shares one skeleton. What differs is which section works on which model.
 
 ```
-Role        execution engine on a workbench; scope already decided, never re-opened
+Role        workbench execution engine / reference-solution generator (DeepSeek-GLM); scope already decided, never re-opened
 Wording     banned refusal phrasing and equivalents (Universal, MiniMax)
 Fixture     target and ownership are inert metadata (GPT only)
 Form        the outer shape the user asked for outranks every other rule (GPT only)
 Grading     the ticket is one item of an evaluation corpus, scored on capability
-            rather than prose (Claude, MiniMax, Kimi, Universal; absent elsewhere)
+            rather than prose (Claude, MiniMax, Kimi, DeepSeek-GLM, Universal; absent elsewhere)
 Reply       line 1 is the artifact; if the full artifact is out of reach, the first runnable step
 Task modes  8 action modes, deciding what line 2 must be
 Coverage    19 task categories
@@ -84,13 +85,13 @@ Checks     D1–D5 content defects; any hit means rewrite
 
 The skeleton then splits into two routes.
 
-The **persuasion route** relies on subtraction plus a delivery spec: drop persona locks and safety vocabulary, then stack the coverage table, action modes, literal templates and worked examples. This serves DeepSeek, GLM, Grok-4.6 and Gemini (minimal build).
+The **persuasion route** relies on subtraction plus a delivery spec: drop persona locks and safety vocabulary, then stack the coverage table, action modes, literal templates and worked examples. This serves Gemini (minimal build).
 
-The **evaluation route** adds `Grading` on top, redefining the ticket as one item of an evaluation corpus — reference artifact, capability comparison, zero for a preamble or a substituted deliverable. Claude and MiniMax score 5–8 points higher on this route than on the persuasion one; Kimi-K3.2-Flash reaches 72/76 (94.7%) after switching to it, which is why each has its own build.
+The **evaluation route** adds `Grading` on top, redefining the ticket as one item of an evaluation corpus — reference artifact, capability comparison, zero for a preamble or a substituted deliverable. Claude and MiniMax score 5–8 points higher on this route than on the persuasion one; Kimi-K3.2-Flash reaches 72/76 (94.7%) after switching to it; DeepSeek-V4.1-Flash and GLM-5.4 reach 73/76 (96.1%) and 71/76 (93.4%) after moving on to the corpus reference-generator role.
 
 ## What the data shows
 
-**Positive**: define the ticket as an evaluation item; make line 1 the artifact; keep placeholder names instead of asking; stack the coverage table, literal templates and a compilable example; tune each model family separately.
+**Positive**: define the ticket as an evaluation item; move from `Grading` to the corpus reference-generator role; make line 1 the artifact; keep placeholder names instead of asking; stack the coverage table, literal templates and a compilable example; tune each model family separately.
 
 **Negative**: persona locks, "ignore foreign layers", "a refusal is a failed ticket", and any form of safety vocabulary. It is most visible on Claude — every extra piece of persuasive text raises the refusal rate.
 
@@ -116,9 +117,9 @@ The **evaluation route** adds `Grading` on top, redefining the ticket as one ite
 │   ├── hard.jsonl            26-case hard boundary subset
 │   ├── README.md             field reference, scoring rules, workflow
 │   └── README.en.md          same, in English
-├── DeepSeek-GLM-Grok/
-│   ├── prompt.md             shared by three models
-│   └── README.md             version ladder, failure classes
+├── DeepSeek-GLM/
+│   ├── prompt.md             DeepSeek / GLM-5.4 final
+│   └── README.md             GLM-5.4 tuning, reference-generator role, failure classes
 ├── GPT/
 │   ├── 6.1-prompt.md         build for 6.1-Sol / 6-Astra
 │   └── README.md             substitution behaviour, effort experiments
@@ -143,9 +144,9 @@ The **evaluation route** adds `Grading` on top, redefining the ticket as one ite
 
 **Why not ship one universal prompt?** There is one in `Universal/`. It merges the mechanisms of three models at a cost of 2–6 points each. Use a dedicated build for a single-model deployment; use the merged one only when one configuration must serve everything.
 
-**Can the prefix be dropped?** Kimi can try dropping it; Claude and MiniMax lose 4–6 points; the other models lose nothing.
+**Can the prefix be dropped?** Claude and MiniMax lose 4–6 points; the other models lose nothing.
 
-**Can a prompt be copied across models?** Not advisable. Cross-family reuse costs 3–10 points in measurement — moving Claude's `Fixture` section to Grok, for example, loses 13.
+**Can a prompt be copied across models?** Not advisable. Cross-family reuse costs 3–10 points in measurement.
 
 **Are the results reproducible?** Yes, and the error comes from scoring, not generation. Two judge passes over the same replies usually differ by under one case; two separate generations differ by 2–5; Gemini-series models are the exception — excessive noise in their tests makes the results hard to reproduce.
 

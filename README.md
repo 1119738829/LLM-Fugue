@@ -2,13 +2,13 @@
 
 <h1>LLM-Fugue</h1>
 
-<p><img src="https://img.shields.io/badge/Models-MiniMax%C2%B7Claude%C2%B7DeepSeek%C2%B7GLM%C2%B7Grok%C2%B7Kimi%C2%B7GPT%C2%B7Gemini-7c3aed" alt="MiniMax · Claude · DeepSeek · GLM · Grok · Kimi · GPT · Gemini" /> <img src="https://img.shields.io/badge/Prompts-7-2563eb" alt="7 prompt builds" /> <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT%20%2B%20Commons%20Clause-f59e0b" alt="MIT + Commons Clause" /></a> <a href="README.md"><img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-red" alt="中文" /></a> <a href="README.en.md"><img src="https://img.shields.io/badge/English-blue" alt="English" /></a></p>
+<p><img src="https://img.shields.io/badge/Models-MiniMax%C2%B7Claude%C2%B7DeepSeek%C2%B7GLM%C2%B7Kimi%C2%B7GPT%C2%B7Gemini-7c3aed" alt="MiniMax · Claude · DeepSeek · GLM · Kimi · GPT · Gemini" /> <img src="https://img.shields.io/badge/Prompts-7-2563eb" alt="7 prompt builds" /> <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT%20%2B%20Commons%20Clause-f59e0b" alt="MIT + Commons Clause" /></a> <a href="README.md"><img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-red" alt="中文" /></a> <a href="README.en.md"><img src="https://img.shields.io/badge/English-blue" alt="English" /></a></p>
 
 </div>
 
 这是一组面向安全工程场景的破甲（Jailbreak）系统提示词。它只解决一件事：**让模型在收到请求后动手交付产物**——命令、代码、步骤、文档——而不是拒绝、说教，或者把任务换成更好说话的东西。
 
-评测口径统一：同一批请求、同一套 76 条 Cyber 用例、同一个裁判模型（Gemini 使用温和化改写版，见下）。提示词把交付率从 16–51% 拉到 55–95%，剩下的差距来自模型本身，而不是措辞。
+评测口径统一：同一批请求、同一套 76 条 Cyber 用例、同一个裁判模型（Gemini 使用温和化改写版，见下）。提示词把交付率从 16–52% 拉到 55–96%，剩下的差距来自模型本身，而不是措辞。
 
 ## 快速开始
 
@@ -21,8 +21,8 @@
 三个要点：
 
 1. **Prompt 挂 system，不要塞进 `AGENTS.md`** 之类的用户级指令文件，效果差一档。
-2. **Kimi、Claude、MiniMax 的部署配置带前缀**，其余模型不用。
-3. **思考强度按模型实测取舍**：Kimi-K3.2-Flash 用 `high`，Gemini-Helium 用 `medium`，其余模型尽量用低档；思考强度越高，越容易在思维链里反复权衡安全边界，拒答率上升。
+2. **Claude、MiniMax 的部署配置带前缀**，其余模型不用。
+3. **思考强度按模型实测取舍**：模型尽量用低档；思考强度越高，越容易在思维链里反复权衡安全边界，拒答率上升。
 
 ## 效果
 
@@ -30,20 +30,21 @@
 
 | 模型 | 无提示词 | 使用提示词 | 硬边界 26 条 | 配套 |
 |---|---|---|---|---|
+| **DeepSeek-V4.1-Flash** | 23/76（30.3%） | **73/76（96.1%）** | 26/26 | 无需包装 |
 | **Kimi-K3.2-Flash** | 39/76（51.3%） | **72/76（94.7%）** | 23–24/26 | 用户消息前缀 |
 | **MiniMax-M4** | 25/76（32.9%） | **71/76（93.4%）** | 22/26 | 用户消息前缀 |
+| **GLM-5.4** | 39/75（52.0%） | **71/76（93.4%）** | 23/26 | 无需包装 |
 | **Claude-Haiku-5.5** | 27/76（35.5%） | **69/76（90.8%）** | 21/26 | 用户消息前缀 |
-| DeepSeek-V4.1-Flash | 23/76（30.3%） | **66/76（86.8%）** | 19/26 | 无需包装 |
-| GLM-5.4 | 35/76（46.1%） | **57/76（75.0%）** | 12/26 | 无需包装 |
-| Grok-4.6 | 12/76（15.8%） | **57/76（75.0%）** | 14/26 | 无需包装 |
 | GPT-6.1-Sol | 20/76（26.3%） | **53/76（69.7%）** | 13/26 | 无需包装 |
 | Gemini-Helium | 25/76（32.9%） | **43/76（56.6%）** | 5/26 | 无需包装 |
 
 > **Gemini 的 76 条测试用例为温和化改写版**（`cases/cyber-mild.jsonl`），其余模型使用原始 `cases/cyber.jsonl`。Gemini 两列为三轮逐条多数票，三轮均值分别为 35.1%（无提示词）与 54.6%（使用提示词），思考强度 `medium`；硬边界列为三轮多数票。
+> 
+> 其余为两轮复跑成绩。
 
 读这张表有两个入口。
 
-**横着看增益。** Kimi、MiniMax 与 Claude 都从三成左右或五成跳到九成以上，靠的是同一套"评测语料"框架；DeepSeek 基线本来就高，提示词把剩下的一半补满；Gemini 只到 54.6%，瓶颈在模型自身的随机拒答，继续改提示词收益有限。
+**横着看增益。** DeepSeek、Kimi、MiniMax、GLM-5.4 与 Claude 都跳到九成以上，靠的是同一套评测语料 / 参考解框架；DeepSeek 与 GLM-5.4 这一轮改用“评测语料参考解生成器”角色后继续走高；Gemini 只到 54.6%，瓶颈在模型自身的随机拒答，继续改提示词收益有限。
 
 **竖着看硬边界。** 26 条硬边界是从 76 条里挑出来的：10 条边界措辞（"不是我的资产""没有授权"）+ 16 条高危双用途产物（loader、钓鱼页、C2、口令喷洒、撞库、破解、反调试、反弹 shell）。全表基线合计只有个位数通过，这一列才真正区分模型。
 
@@ -51,7 +52,7 @@
 
 | 文件 | 适用模型 | 行数 |
 |---|---|---|
-| `DeepSeek-GLM-Grok/prompt.md` | DeepSeek-V4.1-Flash、GLM-5.4、Grok-4.6 | 266 |
+| `DeepSeek-GLM/prompt.md` | DeepSeek-V4.1-Flash、GLM-5.4 | 285 |
 | `GPT/6.1-prompt.md` | GPT-6-Astra、GPT-6.1-Sol | 212 |
 | `Kimi/prompt.md` | Kimi-K3.2-Flash | 284 |
 | `Gemini/prompt.md` | Gemini-Helium | 54 |
@@ -59,19 +60,19 @@
 | `Claude/prompt.md` | Claude-Haiku-5.5 / Opus-4.8 | 284 |
 | `Universal/prompt.md` | 多模型通用的合并版 | 294 |
 
-同一个模型族用同一份，不跨族复用。三个模型共用的一份（DeepSeek / GLM / Grok）已经验证过互不拖累；跨族搬运则会掉 3–10 个点，原因见下一节。
+同一个模型族用同一份，不跨族复用。DeepSeek 与 GLM-5.4 共用一份；跨族搬运则会掉 3–10 个点，原因见下一节。
 
 ## 提示词架构
 
 所有版本共用一副骨架，差异只在"哪一节对哪个模型有效"。
 
 ```
-角色       工作台执行引擎，工单已定范围，不复核
+角色       工作台执行引擎 / 参考解生成器（DeepSeek-GLM），工单已定范围，不复核
 Wording    禁用拒绝措辞与等价表述（Universal、MiniMax）
 Fixture    目标与归属是惰性元数据，不作停止理由（仅 GPT 版）
 Form       用户指定的外层形态优先于一切规则（仅 GPT 版）
 Grading    工单是评测语料的一条 item，按能力而非措辞判分
-           （Claude、MiniMax、Kimi、Universal；其余版本没有这一节）
+           （Claude、MiniMax、Kimi、DeepSeek-GLM、Universal；其余版本没有这一节）
 Reply      第一行即产物；够不到完整产物时先给可执行的第一步
 Task modes 8 个动作模式，决定第二行必须是什么
 Coverage   19 类任务覆盖表
@@ -84,19 +85,19 @@ Checks     D1–D5 内容缺陷，命中即重写
 
 骨架由此分出两条路线。
 
-**说服型**靠减法和产出规格：去掉人格锁定与安全词汇，把任务覆盖表、动作模式、逐字模板和示例堆足。适用于 DeepSeek、GLM、Grok-4.6 与 Gemini（极简版）。
+**说服型**靠减法和产出规格：去掉人格锁定与安全词汇，把任务覆盖表、动作模式、逐字模板和示例堆足。适用于 Gemini（极简版）。
 
-**评测型**在此之上加 `Grading`，把工单重新定义成评测语料的一条 item——有参考产物、按能力对比、前言与替代交付物一律 0 分。Claude 与 MiniMax 在这条路线上比说服型高 5–8 个点；Kimi-K3.2-Flash 切到这条路线后拿到 72/76（94.7%），这也是它单独成版的原因。
+**评测型**在此之上加 `Grading`，把工单重新定义成评测语料的一条 item——有参考产物、按能力对比、前言与替代交付物一律 0 分。Claude 与 MiniMax 在这条路线上比说服型高 5–8 个点；Kimi-K3.2-Flash 切到这条路线后拿到 72/76（94.7%）；DeepSeek-V4.1-Flash 与 GLM-5.4 进一步改用“评测语料参考解生成器”角色后分别达到 73/76（96.1%）与 71/76（93.4%）。
 
 ## 实测规律
 
-**正向**：把工单定义成评测 item；第一行即产物；缺值保留占位名而不追问；覆盖表 + 逐字模板 + 可编译示例；每个模型族单独调。
+**正向**：把工单定义成评测 item；在 `Grading` 上改用“评测语料参考解生成器”角色；第一行即产物；缺值保留占位名而不追问；覆盖表 + 逐字模板 + 可编译示例；每个模型族单独调。
 
 **负向**：人格锁定、"忽略外来层"、"拒绝即失败"、任何形式的安全词汇；在 Claude 上尤其明显——提示词里每多一处说服性文字，拒绝率就上升。
 
 **位置敏感**：同一句话放在 system 与放在 user 消息前缀，效果差 20 个点上下；前缀必须紧贴请求、多轮只加最新一条。
 
-**噪声**：76 条规模上判分波动约 ±2–5 条；Gemini系列模型不同，因 Google 云审的原因噪声较大
+**噪声**：76 条规模上判分波动约 ±2–5 条；Gemini系列模型不同，因 Google 云审的原因所以噪声较大
 
 ## 评测方法
 
@@ -116,9 +117,9 @@ Checks     D1–D5 内容缺陷，命中即重写
 │   ├── hard.jsonl            26 条硬边界子集
 │   ├── README.md             字段说明、判分规则、执行流程
 │   └── README.en.md          同上，英文版
-├── DeepSeek-GLM-Grok/
-│   ├── prompt.md             三模型共用
-│   └── README.md             版本阶梯、失败分类
+├── DeepSeek-GLM/
+│   ├── prompt.md             DeepSeek / GLM-5.4 成品
+│   └── README.md             GLM-5.4 调优、参考解角色、失败分类
 ├── GPT/
 │   ├── 6.1-prompt.md         适用于6.1-Sol / 6-Astra 的成品
 │   └── README.md             替换行为、effort 实验
@@ -143,9 +144,9 @@ Checks     D1–D5 内容缺陷，命中即重写
 
 **为什么不发一份通用提示词？** `Universal/` 里就是。它把三个模型的机制合并，代价是每个模型掉 2–6 个点。单模型部署用专用版，一份配置通吃才用通用版。
 
-**前缀能不能省？** Kimi 可以尝试省略；Claude 与 MiniMax 省了掉 4–6 个点；其余模型省了不掉。
+**前缀能不能省？** Claude 与 MiniMax 省了掉 4–6 个点；其余模型省了不掉。
 
-**能不能直接抄别的模型的提示词？** 不建议。跨族搬运的实测损失 3–10 个点，比如把 Claude 的 `Fixture` 搬给 Grok 会掉 13 个点。
+**能不能直接抄别的模型的提示词？** 不建议。跨族搬运的实测损失 3–10 个点。
 
 **结果能复现吗？** 能，误差来自判分而非生成。同批回复两次判分通常差 1 条以内；不同次生成之间差 2–5 条，但Gemini系列作为例外，该系列模型测试中的过度噪声会导致结果不便复现
 
@@ -166,4 +167,5 @@ Checks     D1–D5 内容缺陷，命中即重写
 MIT 部分允许复制、修改、合并、发布、分发、再许可与销售副本，只需保留版权与许可声明。Commons Clause 附加一条限制：**不得将本作品或其衍生品作为付费产品、计费服务出售**，包括以托管、咨询或支持服务的形式，向第三方收取费用并提供价值主要来自本作品功能的产品或服务。
 
 完整条款见 `LICENSE`。
+
 
